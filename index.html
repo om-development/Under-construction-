@@ -21,7 +21,7 @@
       --sep-line: #e0e0e0;
     }
 
-    body.dark {
+    html.dark {
       --bg:      #0d0d0d;
       --ink:     #f5f0e8;
       --ink-mid: #aaa;
@@ -88,7 +88,7 @@
     #theme-btn:hover { background: var(--ink); color: var(--bg); }
     .toggle-track { width: 28px; height: 14px; border: 1.5px solid currentColor; border-radius: 7px; position: relative; flex-shrink: 0; }
     .toggle-thumb { position: absolute; top: 1px; left: 1px; width: 8px; height: 8px; background: currentColor; border-radius: 50%; transition: transform 0.3s cubic-bezier(0.23,1,0.32,1); }
-    body.dark .toggle-thumb { transform: translateX(14px); }
+    html.dark .toggle-thumb { transform: translateX(14px); }
     .ticker-wrap { flex: 1; overflow: hidden; display: flex; align-items: center; }
     .ticker { font-size: 10px; letter-spacing: 0.2em; white-space: nowrap; animation: ticker 20s linear infinite; color: var(--ink-mid); transition: color 0.4s; }
     @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -135,7 +135,7 @@
     .blog-list { border-top: 3px solid var(--ink); transition: border-color 0.4s; }
     .blog-row { border-bottom: 1px solid var(--sep-line); transition: background 0.15s, border-color 0.4s; cursor: none; }
     .blog-row:hover { background: rgba(0,0,0,0.025); }
-    body.dark .blog-row:hover { background: rgba(255,255,255,0.025); }
+    html.dark .blog-row:hover { background: rgba(255,255,255,0.025); }
     .blog-row-top { display: flex; align-items: baseline; justify-content: space-between; padding: 20px 0 0; gap: 16px; }
     .blog-index { font-family: 'Anton', sans-serif; font-size: 13px; color: var(--ink-faint); min-width: 32px; transition: color 0.4s; }
     .blog-title { font-family: 'Anton', sans-serif; font-size: clamp(20px, 3.5vw, 32px); letter-spacing: -0.01em; flex: 1; line-height: 1.1; color: var(--ink); transition: color 0.4s; }
@@ -214,7 +214,8 @@
     }
     .blog-excerpt a{
       text-decoration: none;
-      color: grey;
+      color: var(--ink-muted);
+      transition: color 0.4s;
       position: absolute;
       inset: 0;
       left: 30px;
@@ -367,13 +368,15 @@
   </div>
 
   <script>
-    const body       = document.body;
+    // The theme class lives on <html> (not <body>) so the CSS variables reach the
+    // root background and the whole scrollable page, not just the first screen.
+    const root       = document.documentElement;
     const themeBtn   = document.getElementById('theme-btn');
     const themeLabel = document.getElementById('theme-label');
     const saved = localStorage.getItem('dhakal19-theme');
-    if (saved === 'dark') { body.classList.add('dark'); themeLabel.textContent = 'LIGHT'; }
+    if (saved === 'dark') { root.classList.add('dark'); themeLabel.textContent = 'LIGHT'; }
     themeBtn.addEventListener('click', () => {
-      const isDark = body.classList.toggle('dark');
+      const isDark = root.classList.toggle('dark');
       themeLabel.textContent = isDark ? 'LIGHT' : 'DARK';
       localStorage.setItem('dhakal19-theme', isDark ? 'dark' : 'light');
       const flash = document.createElement('div');
