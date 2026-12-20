@@ -388,13 +388,38 @@
       if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey) themeBtn.click();
     });
 
-    const TOTAL_SECS = 100 * 24 * 60 * 60;
-    let stored = localStorage.getItem('dhakal19-end');
-    if (!stored) { stored = Date.now() + TOTAL_SECS * 1000; localStorage.setItem('dhakal19-end', stored); }
-    const END = parseInt(stored, 10);
+    // Shared countdown: start/end/now come from the server so every visitor sees
+    // the same timer, regardless of their device clock. The fixed dates below are
+    // only a fallback for when the server can't be reached (same dates as the server).
+    const TIME_API  = 'https://young-butterfly-04ef.omdhakal1019.workers.dev/';
+    let START       = Date.parse('2026-12-19T18:15:00Z');
+    let END         = Date.parse('2027-06-18T18:15:00Z');
+    let clockOffset = 0; // serverNow - deviceNow, in ms
+    try { localStorage.removeItem('dhakal19-end'); } catch (e) {} // old per-device end date
+
+    async function syncTime() {
+      try {
+        const ctrl = new AbortController();
+        const timeout = setTimeout(() => ctrl.abort(), 5000);
+        const t0 = Date.now();
+        const res = await fetch(TIME_API, { cache: 'no-store', signal: ctrl.signal });
+        const t1 = Date.now();
+        clearTimeout(timeout);
+        if (!res.ok) return;
+        const data = await res.json();
+        const { start, end, now } = data;
+        if (![start, end, now].every(Number.isFinite) || end <= start) return;
+        START = start;
+        END = end;
+        clockOffset = now - (t0 + t1) / 2; // assume the server read its clock mid-request
+        tick();
+      } catch (e) { /* keep the last known values */ }
+    }
+
     function pad(n) { return String(n).padStart(2, '0'); }
     function tick() {
-      const now = Date.now();
+      const now = Date.now() + clockOffset;
+      const TOTAL_SECS = Math.max(1, Math.floor((END - START) / 1000));
       let rem = Math.max(0, Math.floor((END - now) / 1000));
       const d = Math.floor(rem / 86400); rem -= d * 86400;
       const h = Math.floor(rem / 3600);  rem -= h * 3600;
@@ -407,13 +432,16 @@
       const totalRem = Math.max(0, Math.floor((END - now) / 1000));
       document.getElementById('t-total').textContent = totalRem.toLocaleString();
       const elapsed = TOTAL_SECS - totalRem;
-      const pct = Math.min(100, (elapsed / TOTAL_SECS * 100)).toFixed(1);
+      const pct = Math.max(0, Math.min(100, (elapsed / TOTAL_SECS * 100))).toFixed(1);
       document.getElementById('t-pct').textContent = pct + '%';
       document.getElementById('t-bar').style.width = pct + '%';
       document.getElementById('eta-cell').textContent = 'ETA: ' + d + 'd ' + pad(h) + 'h';
     }
     tick();
     setInterval(tick, 1000);
+    syncTime();
+    setInterval(syncTime, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTime(); });
 
     const cursor    = document.getElementById('cursor');
     const cursorDot = document.getElementById('cursor-dot');
