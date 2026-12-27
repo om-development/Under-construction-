@@ -224,6 +224,110 @@
     .blog-body-inner{
       position: relative;
     }
+
+    /* ── Hero layout: countdown + luck box ── */
+    .hero { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+    .hero .center { container-type: inline-size; min-width: 0; padding-bottom: 32px; }
+    .hero .name, .hero .name-outline { font-size: min(220px, 22cqi); }
+    .hero .timer-block, .hero .prog-wrap { width: min(520px, 100%); }
+
+    .luck {
+      border: 2px solid var(--ink); background: var(--bg);
+      width: 100%; min-width: 0; container-type: inline-size;
+      animation: fade-up 0.6s ease 0.8s both; transition: border-color 0.4s, background 0.4s;
+    }
+    .luck-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--ink); color: var(--bg); padding: 12px 16px; transition: background 0.4s, color 0.4s; }
+    .luck-title { font-size: clamp(13px, 4.5cqi, 22px); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .luck-stripes { width: clamp(36px, 14cqi, 70px); height: 22px; flex-shrink: 0; background: repeating-linear-gradient(130deg, currentColor 0 9px, transparent 9px 18px); }
+    .luck-intro { padding: 12px 16px; font-size: 12px; letter-spacing: 0.08em; color: var(--ink-muted); border-bottom: 1px solid var(--ink); }
+    .luck-intro strong { color: var(--ink); }
+    .luck-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .luck-art { position: relative; margin: 12px; min-height: 340px; background: rgba(127,127,127,0.1); overflow: hidden; }
+    .luck-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); transition: opacity 0.3s; }
+    .luck-art img[hidden] { display: none; }
+    .luck-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; color: var(--ink-faint); }
+    .luck-art img:not([hidden]) + .luck-empty { display: none; }
+    .luck-side { border-left: 1px solid var(--ink); display: flex; flex-direction: column; min-width: 0; }
+    .luck-roll { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px 16px; }
+    .luck-dice { width: min(150px, 100%); height: auto; color: var(--ink); }
+    .luck-dice .cube { transform-box: fill-box; transform-origin: center; }
+    .luck.rolling .luck-dice .cube { animation: dice-spin 0.6s linear infinite; }
+    @keyframes dice-spin { to { transform: rotate(360deg); } }
+    #roll-btn { width: 100%; max-width: 230px; min-height: 48px; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); font: 700 18px 'IBM Plex Mono', monospace; letter-spacing: 0.2em; cursor: none; transition: background 0.15s, color 0.15s; }
+    #roll-btn:hover:not(:disabled) { background: var(--bg); color: var(--ink); }
+    #roll-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    #roll-btn:disabled { opacity: 0.55; }
+    .luck-result { border-top: 1px solid var(--ink); padding: 12px; }
+    .luck-card { border: 1px solid var(--border-soft); padding: 14px; min-height: 112px; overflow-wrap: anywhere; }
+    .luck-name { font-size: 13px; font-weight: 700; }
+    .luck-meta, .luck-stars { font-size: 10px; line-height: 1.7; color: var(--ink-muted); margin-top: 4px; }
+    .luck-stars { color: var(--ink); letter-spacing: 0.2em; }
+    .luck-foot { height: 20px; border-top: 1px solid var(--ink); background: repeating-linear-gradient(130deg, var(--ink) 0 8px, transparent 8px 16px) right / 110px 100% no-repeat; }
+
+    @container (max-width: 419px) {
+      .luck-head { padding: 9px 12px; }
+      .luck-stripes { height: 16px; }
+      .luck-intro { padding: 8px 12px; font-size: 10px; letter-spacing: 0.04em; }
+      .luck-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .luck-art { min-height: 230px; margin: 8px; }
+      .luck-roll { gap: 10px; padding: 10px 8px; }
+      .luck-dice { width: 68px; }
+      #roll-btn { min-height: 44px; font-size: 14px; letter-spacing: 0.15em; }
+      .luck-result { padding: 8px; }
+      .luck-card { padding: 8px; min-height: 96px; }
+      .luck-name { font-size: 11px; }
+      .luck-meta, .luck-stars { font-size: 9px; letter-spacing: 0.05em; }
+      .luck-foot { height: 14px; }
+    }
+    @media (min-width: 1100px) {
+      .hero { grid-template-columns: minmax(0, 1.45fr) minmax(470px, 1fr); }
+      .hero { align-items: start; }
+      .hero .center { padding-right: 32px; }
+      .hero .side { padding: 40px clamp(24px, 4vw, 80px) 40px 0; max-width: calc(660px + clamp(24px, 4vw, 80px)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .luck.rolling .luck-dice .cube { animation: none; } }
+
+    /* ── Guest book ── */
+    .side { display: flex; flex-direction: column; gap: 24px; min-width: 0; width: 100%; max-width: calc(660px + 2 * clamp(24px, 6vw, 80px)); padding: 0 clamp(24px, 6vw, 80px) 40px; }
+    .guest { width: 100%; border: 2px solid var(--ink); background: var(--bg); container-type: inline-size; transition: border-color 0.4s; }
+    .guest-body { padding: 16px; }
+    .guest-intro { font-size: 11px; line-height: 1.6; color: var(--ink-mid); padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border-soft); }
+    .guest [hidden] { display: none !important; }
+    .g-field { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+    .guest input, .guest textarea { width: 100%; min-width: 0; font: 16px 'IBM Plex Mono', monospace; color: var(--ink); background: transparent; border: 1px solid var(--ink-muted); border-radius: 4px; padding: 10px 12px; cursor: none; }
+    .guest textarea { resize: vertical; min-height: 88px; max-height: 240px; display: block; }
+    .guest input::placeholder, .guest textarea::placeholder { color: var(--ink-muted); font-size: 13px; }
+    .guest button { font-family: 'IBM Plex Mono', monospace; color: var(--ink); background: transparent; cursor: none; }
+    .guest button:focus-visible, .guest input:focus-visible, .guest textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .g-avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(127,127,127,0.12); }
+    .g-avatar img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+    .guest #g-pick { width: 48px; height: 48px; border: 1px solid var(--ink-muted); }
+    .g-picker { border: 1px solid var(--ink-muted); border-radius: 4px; padding: 10px; margin-bottom: 8px; }
+    .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-height: 178px; overflow-y: auto; margin-top: 8px; padding: 3px; }
+    .guest .g-choice { justify-self: center; border: 2px solid transparent; padding: 0; }
+    .guest .g-choice[aria-pressed="true"] { border-color: var(--ink); }
+    .g-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+    .g-status { font-size: 10px; line-height: 1.6; color: var(--ink-mid); min-width: 0; overflow-wrap: anywhere; }
+    .guest #g-send { flex-shrink: 0; min-height: 44px; padding: 0 22px; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--bg); border: 2px solid var(--ink); border-radius: 4px; }
+    .guest #g-send:disabled { opacity: 0.5; }
+    .g-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; gap: 10px; }
+    .g-head h3 { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; }
+    .guest #g-all { border: 0; font-size: 10px; min-height: 32px; white-space: nowrap; }
+    .g-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .g-list.all { max-height: 420px; overflow-y: auto; }
+    .g-item { display: flex; gap: 12px; align-items: center; border: 1px solid var(--border-soft); border-radius: 4px; padding: 8px 10px; flex-shrink: 0; }
+    .g-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .g-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+    .g-name { font-size: 12px; font-weight: 700; }
+    .g-date { font-size: 9px; color: var(--ink-muted); }
+    .g-text { font-size: 11px; line-height: 1.6; margin-top: 3px; white-space: pre-line; }
+    .g-empty { font-size: 11px; color: var(--ink-muted); padding: 8px 0; }
+    @container (max-width: 380px) {
+      .guest-body { padding: 10px; }
+      .g-item { gap: 8px; padding: 6px 8px; }
+      .g-item .g-avatar { width: 34px; height: 34px; }
+      .g-head h3 { letter-spacing: 0.15em; }
+    }
   </style>
 </head>
 <body>
@@ -261,6 +365,7 @@
       </button>
     </div>
 
+    <div class="hero">
     <div class="center">
       <div class="issue-tag">Under Construction</div>
       <div class="name-wrap" id="name-wrap">
@@ -294,6 +399,79 @@
         <div class="prog-meta"><span>Progress</span><span id="t-pct">0%</span></div>
         <div class="bar-bg"><div class="bar-fill" id="t-bar"></div></div>
       </div>
+    </div>
+
+    <div class="side">
+      <section class="guest" aria-labelledby="guest-title">
+        <div class="luck-head">
+          <h2 class="luck-title" id="guest-title">&#10022; Guest book</h2>
+          <span class="luck-stripes" aria-hidden="true"></span>
+        </div>
+        <div class="guest-body">
+          <p class="guest-intro">Share your thoughts, say hi, or just leave a silly message! &#9825;</p>
+          <form id="g-form">
+            <div class="g-field">
+              <button type="button" class="g-avatar" id="g-pick" aria-expanded="false" aria-controls="g-picker" aria-label="Choose your avatar" title="Choose your avatar">&#10022;</button>
+              <input id="g-name" maxlength="30" placeholder="Your name (optional)..." aria-label="Your name (optional)" autocomplete="nickname">
+            </div>
+            <div class="g-picker" id="g-picker" hidden>
+              <input id="g-search" placeholder="Search a character..." aria-label="Search a character" autocomplete="off">
+              <div class="g-grid" id="g-grid"></div>
+            </div>
+            <textarea id="g-message" maxlength="200" required placeholder="Your message..." aria-label="Your message"></textarea>
+            <div class="g-actions">
+              <p class="g-status" id="g-status" role="status"></p>
+              <button type="submit" id="g-send">&#10148; Send</button>
+            </div>
+          </form>
+          <div class="g-head">
+            <h3>&#10022; Recent messages</h3>
+            <button type="button" id="g-all" aria-expanded="false" hidden>View all &#8594;</button>
+          </div>
+          <ul class="g-list" id="g-list"></ul>
+          <p class="g-empty" id="g-empty">Loading messages...</p>
+        </div>
+      </section>
+
+    <section class="luck" id="luck" aria-labelledby="luck-title">
+      <div class="luck-head">
+        <h2 class="luck-title" id="luck-title">&#10022; Try your luck</h2>
+        <span class="luck-stripes" aria-hidden="true"></span>
+      </div>
+      <p class="luck-intro">Spin for a random <strong>Genshin</strong> character!</p>
+      <div class="luck-body">
+        <div class="luck-art">
+          <img id="luck-img" alt="" hidden>
+          <span class="luck-empty" aria-hidden="true">&#10022;</span>
+        </div>
+        <div class="luck-side">
+          <div class="luck-roll">
+            <svg class="luck-dice" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r="70" fill="none" stroke="currentColor" stroke-dasharray="3 5"/>
+              <g class="cube" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+                <path d="M80 37 118 58V102L80 124 42 102V58Z M42 58 80 80 118 58 M80 80V124"/>
+                <g fill="currentColor" stroke="none">
+                  <path d="M80 48 83 56 92 59 83 62 80 70 77 62 68 59 77 56Z"/>
+                  <circle cx="61" cy="91" r="5"/>
+                  <circle cx="91" cy="90" r="4"/><circle cx="106" cy="82" r="4"/>
+                  <circle cx="91" cy="108" r="4"/><circle cx="106" cy="99" r="4"/>
+                </g>
+              </g>
+            </svg>
+            <button type="button" id="roll-btn">ROLL</button>
+          </div>
+          <div class="luck-result">
+            <div class="luck-card" aria-live="polite">
+              <div class="luck-name" id="luck-name">&#10022; A new character awaits...</div>
+              <div class="luck-stars" id="luck-stars"></div>
+              <div class="luck-meta" id="luck-meta"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="luck-foot" aria-hidden="true"></div>
+    </section>
+    </div>
     </div>
 
     <!-- ── Blog Section ── -->
@@ -385,7 +563,8 @@
       setTimeout(() => flash.remove(), 400);
     });
     document.addEventListener('keydown', e => {
-      if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey) themeBtn.click();
+      if (e.target.closest && e.target.closest('input, textarea')) return;
+      if (e.key.toLowerCase() === 'd' && !e.ctrlKey && !e.metaKey && !e.altKey) themeBtn.click();
     });
 
     // Shared countdown: start/end/now come from the server so every visitor sees
@@ -479,7 +658,7 @@
     let clickCount = 0;
     document.addEventListener('click', e => {
       if (e.target === themeBtn || themeBtn.contains(e.target)) return;
-      if (e.target.closest('.blog-row')) return;
+      if (e.target.closest('.blog-row, .guest')) return;
       spawnSplat(e.clientX, e.clientY);
       spawnRipple(e.clientX, e.clientY);
       spawnLabel(e.clientX, e.clientY);
@@ -635,6 +814,281 @@
         setTimeout(lightNext, (isDash ? DASH : DOT) + GAP);
       }
       setTimeout(lightNext, 2000);
+    })();
+
+    /* ── Try your luck: random Genshin character ── */
+    // Data: https://github.com/devesh-anand/genshin-api
+    (function() {
+      const API     = 'https://genshin-api.deve.sh/characters?details=true';
+      const box     = document.getElementById('luck');
+      const btn     = document.getElementById('roll-btn');
+      const img     = document.getElementById('luck-img');
+      const nameOut = document.getElementById('luck-name');
+      const stars   = document.getElementById('luck-stars');
+      const meta    = document.getElementById('luck-meta');
+      let listPromise = null, lastName = '';
+
+      function getList() {
+        if (!listPromise) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          listPromise = fetch(API, { signal: ctrl.signal })
+            .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+            .then(data => {
+              // One entry per name, so the Traveler's many elements don't skew the odds
+              const byName = new Map();
+              (data.characters || []).forEach(c => { if (c && c.name && c.img) byName.set(c.name, c); });
+              if (!byName.size) throw new Error('empty list');
+              return [...byName.values()];
+            })
+            .catch(err => { listPromise = null; throw err; }) // allow a retry
+            .finally(() => clearTimeout(timer));
+        }
+        return listPromise;
+      }
+
+      function pick(list) {
+        const pool = list.length > 1 ? list.filter(c => c.name !== lastName) : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // Try the small WebP copy first, then the originals. Resolves null if none load.
+      function loadArt(c) {
+        const urls = [];
+        const portrait = c.img.portrait;
+        if (portrait) urls.push(portrait.replace(/\.png(?=$|\?)/, '.w640.webp'), portrait);
+        urls.push(c.img.card, c.img['icon-big'], c.img.icon);
+        const queue = urls.filter(Boolean);
+        return new Promise(resolve => {
+          (function next() {
+            const url = queue.shift();
+            if (!url) return resolve(null);
+            const probe = new Image();
+            const timer = setTimeout(done, 8000, false);
+            function done(ok) {
+              clearTimeout(timer);
+              probe.onload = probe.onerror = null;
+              if (ok) resolve(url); else next();
+            }
+            probe.onload = () => done(true);
+            probe.onerror = () => done(false);
+            probe.src = url;
+          })();
+        });
+      }
+
+      function showArt(url, c) {
+        img.hidden = !url;
+        if (url) { img.src = url; img.alt = c.name; }
+      }
+
+      async function roll() {
+        btn.disabled = true;
+        btn.textContent = 'ROLLING';
+        box.classList.add('rolling');
+        const minSpin = new Promise(r => setTimeout(r, 700));
+        try {
+          const c = pick(await getList());
+          const url = await loadArt(c);
+          await minSpin;
+          lastName = c.name;
+          showArt(url, c);
+          nameOut.textContent = '\u2726 ' + c.name;
+          stars.textContent = '\u2605'.repeat(Number(c.rarity) || 0);
+          meta.textContent = [c.vision, c.weapon, c.nation].filter(Boolean).join(' \u00b7 ');
+        } catch (e) {
+          await minSpin;
+          showArt(null);
+          nameOut.textContent = "Couldn't reach the character list.";
+          stars.textContent = '';
+          meta.textContent = 'Check your connection and try again.';
+        }
+        box.classList.remove('rolling');
+        btn.disabled = false;
+        btn.textContent = 'ROLL';
+      }
+      btn.addEventListener('click', roll);
+      window.getGenshinList = getList; // the guest book shares this list
+
+      // Show some art before the first roll; a failure here stays silent
+      getList().then(async list => {
+        const c = pick(list);
+        const url = await loadArt(c);
+        if (!lastName && !btn.disabled) { showArt(url, c); lastName = c.name; }
+      }).catch(() => {});
+    })();
+
+    /* ── Guest book ── */
+    (function() {
+      // PUT YOUR API ADDRESS HERE. Expected behaviour:
+      //   GET  -> { "messages": [ { "name", "message", "avatar", "createdAt" } ] }, newest first
+      //   POST <- { "name", "message", "avatar" } as JSON; any 2xx status means saved
+      // "avatar" is a character key such as "nahida" (or "" for none).
+      const GUEST_API = 'https://falling-mountain-52d3.omdhakal1019.workers.dev/messages';
+
+      // Without an API, you can try the form on your own computer only
+      const preview = !GUEST_API && ['', 'localhost', '127.0.0.1'].includes(location.hostname);
+      const STORE = 'dhakal19-guest-preview';
+      const $ = id => document.getElementById(id);
+      const form = $('g-form'), nameIn = $('g-name'), msgIn = $('g-message'), send = $('g-send');
+      const status = $('g-status'), listEl = $('g-list'), empty = $('g-empty'), allBtn = $('g-all');
+      const pickBtn = $('g-pick'), picker = $('g-picker'), search = $('g-search'), grid = $('g-grid');
+      let messages = [], avatar = '', chars = new Map(), showAll = false, loadId = 0;
+
+      // Small icon first, original as backup, star if both fail
+      function fillAvatar(el, key) {
+        el.textContent = '\u2726';
+        const c = chars.get(key);
+        const url = c && (c.img.icon || c.img['icon-big']);
+        if (!url) return;
+        const im = document.createElement('img');
+        const small = url.replace(/\.png(?=$|\?)/, '.w96.webp');
+        im.alt = '';
+        im.loading = 'lazy';
+        im.onerror = () => {
+          if (small !== url && im.getAttribute('src') === small) im.src = url;
+          else el.textContent = '\u2726';
+        };
+        im.src = small;
+        el.textContent = '';
+        el.appendChild(im);
+      }
+
+      function make(tag, cls, text) {
+        const el = document.createElement(tag);
+        el.className = cls;
+        if (text !== undefined) el.textContent = text; // never innerHTML: visitors write this
+        return el;
+      }
+
+      function render(emptyText) {
+        listEl.textContent = '';
+        (showAll ? messages : messages.slice(0, 4)).forEach(m => {
+          const li = make('li', 'g-item'), pic = make('span', 'g-avatar'), main = make('div', 'g-main'), top = make('div', 'g-top');
+          fillAvatar(pic, m.avatar);
+          top.appendChild(make('span', 'g-name', String(m.name || 'Anonymous')));
+          const when = new Date(m.createdAt);
+          if (m.createdAt && !isNaN(when)) top.appendChild(make('span', 'g-date', when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })));
+          main.append(top, make('p', 'g-text', String(m.message || '')));
+          li.append(pic, main);
+          listEl.appendChild(li);
+        });
+        listEl.classList.toggle('all', showAll);
+        allBtn.hidden = messages.length <= 4;
+        allBtn.textContent = showAll ? 'Show less' : 'View all \u2192';
+        allBtn.setAttribute('aria-expanded', showAll);
+        empty.hidden = messages.length > 0;
+        empty.textContent = emptyText || 'No messages yet.';
+      }
+
+      async function request(options) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        try {
+          const res = await fetch(GUEST_API, { ...options, signal: ctrl.signal });
+          if (!res.ok) throw new Error(res.status);
+          return options && options.method === 'POST' ? null : await res.json();
+        } finally { clearTimeout(timer); }
+      }
+
+      async function load() {
+        const id = ++loadId;
+        if (preview) {
+          try { messages = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { messages = []; }
+          if (!Array.isArray(messages)) messages = [];
+          return render();
+        }
+        if (!GUEST_API) return render('No messages yet.');
+        try {
+          const data = await request({ cache: 'no-store' });
+          if (id !== loadId) return;
+          if (!Array.isArray(data.messages)) throw new Error('bad response');
+          messages = data.messages.filter(Boolean);
+          render();
+        } catch (e) {
+          if (id === loadId) render("Couldn't load messages.");
+        }
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (send.disabled) return;
+        const entry = { name: nameIn.value.trim(), message: msgIn.value.trim(), avatar };
+        if (!entry.message) { status.textContent = 'Write a message first.'; msgIn.focus(); return; }
+        send.disabled = true;
+        status.textContent = 'Sending...';
+        const saved = { ...entry, createdAt: new Date().toISOString() };
+        try {
+          if (preview) {
+            localStorage.setItem(STORE, JSON.stringify([saved, ...messages].slice(0, 50)));
+          } else {
+            await request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+          }
+          messages = [saved, ...messages];
+          msgIn.value = '';
+          status.textContent = preview ? 'Preview: saved in this browser only.' : 'Sent. Thank you!';
+          render();
+          if (!preview) load();
+        } catch (err) {
+          status.textContent = "Couldn't send. Your message is still here.";
+        }
+        send.disabled = false;
+      });
+
+      allBtn.addEventListener('click', () => { showAll = !showAll; render(); });
+
+      function setPicker(open) {
+        picker.hidden = !open;
+        pickBtn.setAttribute('aria-expanded', open);
+      }
+
+      function fillGrid() {
+        const q = search.value.trim().toLowerCase();
+        grid.textContent = '';
+        const found = [...chars.values()].filter(c => c.name.toLowerCase().includes(q));
+        found.forEach(c => {
+          const b = make('button', 'g-avatar g-choice');
+          b.type = 'button';
+          b.title = c.name;
+          b.setAttribute('aria-label', c.name);
+          b.setAttribute('aria-pressed', c.key === avatar);
+          fillAvatar(b, c.key);
+          b.addEventListener('click', () => {
+            avatar = c.key;
+            fillAvatar(pickBtn, avatar);
+            setPicker(false);
+            pickBtn.focus();
+          });
+          grid.appendChild(b);
+        });
+        if (!found.length) grid.textContent = 'None';
+      }
+
+      async function loadChars() {
+        const list = await window.getGenshinList();
+        chars = new Map(list.map(c => [c.key, c]));
+      }
+
+      pickBtn.addEventListener('click', async () => {
+        if (!picker.hidden) return setPicker(false);
+        setPicker(true);
+        grid.textContent = 'Loading...';
+        try { await loadChars(); fillGrid(); }
+        catch (e) { grid.textContent = "Couldn't load characters. Close and try again."; }
+      });
+      search.addEventListener('input', () => { if (chars.size) fillGrid(); });
+      search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      picker.addEventListener('keydown', e => { if (e.key === 'Escape') { setPicker(false); pickBtn.focus(); } });
+
+      if (!GUEST_API && !preview) {
+        send.disabled = true;
+        status.textContent = 'The guest book opens soon.';
+      } else if (preview) {
+        status.textContent = 'Preview mode: no API connected yet.';
+      }
+      // Show messages right away, then add avatars once the characters arrive
+      load();
+      loadChars().then(() => { if (messages.length) render(); }).catch(() => {});
     })();
   </script>
 </body>
