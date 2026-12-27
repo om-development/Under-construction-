@@ -322,6 +322,12 @@
     .g-date { font-size: 9px; color: var(--ink-muted); }
     .g-text { font-size: 11px; line-height: 1.6; margin-top: 3px; white-space: pre-line; }
     .g-empty { font-size: 11px; color: var(--ink-muted); padding: 8px 0; }
+    .g-compose { position: relative; }
+    .g-popup { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+    .g-dialog { width: min(320px, 100%); border: 2px solid var(--ink); background: var(--bg); padding: 16px; text-align: center; animation: fade-up 0.25s ease both; }
+    .g-dialog h3 { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+    .g-dialog p { font-size: 11px; line-height: 1.7; color: var(--ink-mid); margin-bottom: 12px; }
+    .guest #g-ok { min-height: 40px; min-width: 96px; border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; }
     @container (max-width: 380px) {
       .guest-body { padding: 10px; }
       .g-item { gap: 8px; padding: 6px 8px; }
@@ -409,6 +415,7 @@
         </div>
         <div class="guest-body">
           <p class="guest-intro">Share your thoughts, say hi, or just leave a silly message! &#9825;</p>
+          <div class="g-compose">
           <form id="g-form">
             <div class="g-field">
               <button type="button" class="g-avatar" id="g-pick" aria-expanded="false" aria-controls="g-picker" aria-label="Choose your avatar" title="Choose your avatar">&#10022;</button>
@@ -424,6 +431,14 @@
               <button type="submit" id="g-send">&#10148; Send</button>
             </div>
           </form>
+          <div class="g-popup" id="g-popup" hidden>
+            <div class="g-dialog" role="dialog" aria-labelledby="g-popup-title" aria-describedby="g-popup-text">
+              <h3 id="g-popup-title">&#10022; Message sent!</h3>
+              <p id="g-popup-text">Only approved messages are shown on the site.</p>
+              <button type="button" id="g-ok">OK</button>
+            </div>
+          </div>
+          </div>
           <div class="g-head">
             <h3>&#10022; Recent messages</h3>
             <button type="button" id="g-all" aria-expanded="false" hidden>View all &#8594;</button>
@@ -935,6 +950,48 @@
       const pickBtn = $('g-pick'), picker = $('g-picker'), search = $('g-search'), grid = $('g-grid');
       let messages = [], avatar = '', chars = new Map(), showAll = false, loadId = 0;
 
+      // Cooldown after a message, remembered in this browser across reloads.
+      // It only slows honest visitors: the API must enforce its own limit.
+      const COOLDOWN = 60 * 1000;
+      const COOL_KEY = 'dhakal19-guest-wait';
+      const popup = $('g-popup'), okBtn = $('g-ok'), sendLabel = send.textContent;
+      let until = 0, sending = false, coolTimer = 0;
+
+      function waitLeft() {
+        try { until = Math.max(until, Number(localStorage.getItem(COOL_KEY)) || 0); } catch (e) {}
+        // never longer than one cooldown, even if the device clock was changed
+        return Math.min(COOLDOWN, Math.max(0, until - Date.now()));
+      }
+
+      function updateSend() {
+        const left = waitLeft();
+        const closed = !GUEST_API && !preview;
+        send.disabled = closed || sending || left > 0;
+        send.textContent = left > 0 ? 'Wait ' + Math.ceil(left / 1000) + 's' : sendLabel;
+        clearTimeout(coolTimer);
+        if (left > 0) coolTimer = setTimeout(updateSend, left % 1000 || 1000);
+      }
+
+      function startCooldown() {
+        until = Date.now() + COOLDOWN;
+        try { localStorage.setItem(COOL_KEY, until); } catch (e) {}
+      }
+
+      function setPopup(open) {
+        popup.hidden = !open;
+        form.inert = open;
+        if (open) okBtn.focus({ preventScroll: true });
+      }
+
+      function closePopup() {
+        setPopup(false);
+        pickBtn.focus({ preventScroll: true });
+      }
+      okBtn.addEventListener('click', closePopup);
+      popup.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+      // another tab of this site sent a message
+      window.addEventListener('storage', e => { if (e.key === COOL_KEY) updateSend(); });
+
       // Small icon first, original as backup, star if both fail
       function fillAvatar(el, key) {
         el.textContent = '\u2726';
@@ -1012,27 +1069,35 @@
 
       form.addEventListener('submit', async e => {
         e.preventDefault();
-        if (send.disabled) return;
+        if (sending) return;
+        if (waitLeft() > 0) return updateSend();
         const entry = { name: nameIn.value.trim(), message: msgIn.value.trim(), avatar };
         if (!entry.message) { status.textContent = 'Write a message first.'; msgIn.focus(); return; }
-        send.disabled = true;
+        sending = true;
+        updateSend();
         status.textContent = 'Sending...';
-        const saved = { ...entry, createdAt: new Date().toISOString() };
         try {
           if (preview) {
+            const saved = { ...entry, createdAt: new Date().toISOString() };
             localStorage.setItem(STORE, JSON.stringify([saved, ...messages].slice(0, 50)));
+            messages = [saved, ...messages];
+            render();
           } else {
             await request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
           }
-          messages = [saved, ...messages];
+          // Not added to the list: it appears only after approval
+          startCooldown();
           msgIn.value = '';
-          status.textContent = preview ? 'Preview: saved in this browser only.' : 'Sent. Thank you!';
-          render();
-          if (!preview) load();
+          status.textContent = preview ? 'Preview: saved in this browser only.' : '';
+          setPicker(false);
+          setPopup(true);
         } catch (err) {
-          status.textContent = "Couldn't send. Your message is still here.";
+          status.textContent = err.message === '429'
+            ? 'Too many messages. Please try again later.'
+            : "Couldn't send. Your message is still here.";
         }
-        send.disabled = false;
+        sending = false;
+        updateSend();
       });
 
       allBtn.addEventListener('click', () => { showAll = !showAll; render(); });
@@ -1080,8 +1145,8 @@
       search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
       picker.addEventListener('keydown', e => { if (e.key === 'Escape') { setPicker(false); pickBtn.focus(); } });
 
+      updateSend();
       if (!GUEST_API && !preview) {
-        send.disabled = true;
         status.textContent = 'The guest book opens soon.';
       } else if (preview) {
         status.textContent = 'Preview mode: no API connected yet.';
