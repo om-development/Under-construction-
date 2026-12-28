@@ -1558,6 +1558,16 @@
 
       btn.addEventListener('click', toggleMusic);
       row.addEventListener('click', toggleMusic);
+
+      // leaving the site (another tab or app, home screen, screen lock) stops the music
+      function stopMusic() {
+        if (audio.paused) return;
+        audio.pause();
+        audio.currentTime = 0;
+        updateUI(false);
+      }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); });
+      window.addEventListener('pagehide', stopMusic);
     })();
 
     /* ── GitHub contribution graph ── */
