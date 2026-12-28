@@ -433,7 +433,7 @@
     /* wide enough: shrink the blocks so the whole year fits without scrolling */
     @media (min-width: 600px) {
       @container (min-width: 340px) {
-        .gh-grid { --gap: 1.5px; --cell: min(10px, calc((100cqi - 22px) / 54 - 1.5px)); }
+        .gh-grid { --gap: 1.5px; --cell: min(10px, max(5px, calc((100cqi - 22px - 79.5px) / 54))); }
       }
     }
     .gh-l0 { opacity: 0.08; }
@@ -1490,9 +1490,7 @@
     (function() {
       // Tried in order: the Jumpshare direct links, then a music.mp3 next to this page
       const SOURCES = [
-        'https://jumpshare.com/s/W8rZpNEc6ictqFpmXA2Q-',
-        'https://jumpshare.com/s/W8rZpNEc6ictqFpmXA2Q+',
-        'music.mp3'
+        'https://0363e9jmths7s8s8o4kae.onflat.page/vidssave.com%20Puru%20Puru%20Pururin%20OP%20heard%20from%20Satou\'s%20room%2048KBPS.mp3'
       ];
       const btn = document.getElementById('music-btn');
       const row = document.getElementById('music-row');
@@ -1609,7 +1607,7 @@
         info.textContent = summary;
         // touch screens have no hover, so a tap shows the day
         grid.addEventListener('click', e => { if (e.target.title) info.textContent = e.target.title; });
-        scroller.scrollLeft = scroller.scrollWidth; // newest weeks first on small screens
+        scroller.scrollLeft = 0; // keep the first month label visible; visitors can scroll to newer weeks
       }
 
       const ctrl = new AbortController();
