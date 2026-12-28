@@ -237,7 +237,7 @@
     .hero .name, .hero .name-outline { font-size: min(220px, 26cqi); }
     .hero .sub-row { margin-bottom: 0; }
     .count { grid-area: count; container-type: inline-size; min-width: 0; align-self: center; animation: fade-up 0.6s ease 0.4s both; }
-    .hero .gh { grid-area: gh; align-self: start; width: 100%; max-width: none; min-width: 0; animation: fade-up 0.6s ease 0.6s both; }
+    .hero .gh { grid-area: gh; align-self: start; width: 100%; max-width: 720px; min-width: 0; animation: fade-up 0.6s ease 0.6s both; }
     .count .timer-block { width: 100%; margin: 0; padding: clamp(14px, 5cqi, 36px); }
     .count .timer-label { font-size: clamp(9px, 2.2cqi, 16px); }
     .count .timer-digits { justify-content: space-between; }
@@ -318,7 +318,7 @@
       .extras { grid-template-columns: repeat(2, minmax(0, 660px)); }
     }
     @media (min-width: 1000px) {
-      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "head count" "gh count"; column-gap: clamp(32px, 6vw, 110px); }
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "head count" "gh gh"; column-gap: clamp(32px, 6vw, 110px); }
     }
     @media (prefers-reduced-motion: reduce) { .luck.rolling .luck-dice .cube { animation: none; } }
 
@@ -371,77 +371,31 @@
     }
 
 
-    /* ── Background music on/off ── */
-    (function() {
-      const audio = document.getElementById('backgroundMusic');
-      const btn = document.getElementById('music-btn');
-      const row = document.getElementById('music-row');
-      const title = document.getElementById('mr-title');
-      function updateUI(playing) {
-        const label = playing ? 'Stop music' : 'Play music';
-        btn.classList.toggle('playing', playing);
-        btn.classList.remove('busy');
-        btn.setAttribute('aria-pressed', String(playing));
-        btn.setAttribute('aria-label', label);
-        btn.title = label;
-        row.setAttribute('aria-pressed', String(playing));
-        row.setAttribute('aria-label', label);
-        title.textContent = label;
-      }
-      audio.addEventListener('playing', () => updateUI(true));
-      audio.addEventListener('pause', () => { if (!audio.error) updateUI(false); });
-      audio.addEventListener('ended', () => updateUI(false));
-      audio.addEventListener('error', () => {
-        updateUI(false);
-        title.textContent = 'Audio load error';
-        console.error('Background audio error:', audio.error);
-      });
-      async function toggleMusic() {
-        if (!audio.paused) {
-          audio.pause();
-          audio.currentTime = 0;
-          updateUI(false);
-          return;
-        }
-        btn.classList.add('busy');
-        title.textContent = 'Loading music...';
-        if (audio.error) audio.load();
-        try {
-          await audio.play();
-          updateUI(true);
-        } catch (error) {
-          if (error.name === 'AbortError') return;
-          updateUI(false);
-          title.textContent = 'Could not play audio';
-          console.error('Could not play background music:', error);
-        }
-      }
-      btn.addEventListener('click', toggleMusic);
-      row.addEventListener('click', toggleMusic);
-    })();
-
     /* ── GitHub contribution graph ── */
-    .gh { width: 100%; min-width: 0; container-type: inline-size; border: 2px solid var(--ink); background: var(--bg); padding: 14px; transition: border-color 0.4s, background 0.4s; }
-    .gh-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+    .gh { width: 100%; min-width: 0; container-type: inline-size; border: 2px solid var(--ink); background: var(--bg); transition: border-color 0.4s, background 0.4s; }
+    .gh-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 6px 10px; background: var(--ink); color: var(--bg); transition: background 0.4s, color 0.4s; }
     .gh-top h2 { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
-    .gh-top a { font-size: 10px; color: var(--ink-mid); cursor: none; }
-    .gh-scroll { overflow-x: auto; padding-bottom: 6px; }
-    .gh-grid { --cell: 10px; --gap: 3px; display: grid; grid-template-rows: 14px repeat(7, var(--cell)); grid-auto-columns: var(--cell); grid-template-columns: 22px; grid-auto-flow: column; gap: var(--gap); width: max-content; }
-    .gh-label { font-size: 9px; line-height: var(--cell, 10px); color: var(--ink-muted); white-space: nowrap; }
+    .gh-top a { font-size: 10px; color: var(--bg); cursor: none; }
+    .gh-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; padding: 5px 10px; border-bottom: 1px solid var(--border-soft); }
+    .gh-stat { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 5px; }
+    .gh-stat dt { font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+    .gh-stat dd { font: 14px/1.2 'Anton', sans-serif; }
+    .gh-main { min-width: 0; padding: 8px 10px; }
+    .gh-graph { min-width: 0; }
+    .gh-grid { --cell: 10px; --gap: 3px; display: grid; grid-template-rows: 11px repeat(7, var(--cell)); grid-template-columns: 22px; grid-auto-columns: var(--cell); grid-auto-flow: column; gap: var(--gap); justify-content: center; }
+    .gh-label { font-size: 9px; line-height: var(--cell); color: var(--ink-muted); white-space: nowrap; }
     .gh-day { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); }
     .gh-grid .gh-day { width: var(--cell); height: var(--cell); }
-    /* wide enough: shrink the blocks so the whole year fits without scrolling */
-    @media (min-width: 600px) {
-      @container (min-width: 340px) {
-        .gh-grid { --gap: 1.5px; --cell: min(10px, max(5px, calc((100cqi - 22px - 81px) / 54))); }
-      }
-    }
     .gh-l0 { opacity: 0.08; }
     .gh-l1 { opacity: 0.3; }
     .gh-l2 { opacity: 0.5; }
     .gh-l3 { opacity: 0.75; }
-    .gh-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-top: 8px; font-size: 10px; color: var(--ink-mid); }
+    .gh-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; margin-top: 6px; font-size: 9px; color: var(--ink-mid); }
     .gh-key { display: flex; align-items: center; gap: 3px; }
+    /* touch screens: no custom pointer */
+    @media (hover: none), (pointer: coarse) {
+      #cursor, #cursor-dot { display: none !important; }
+    }
 
     /* ── Boot loader ── */
     html.loading { overflow: hidden; }
@@ -512,7 +466,7 @@
     #music-row:focus-visible { outline:2px solid var(--ink); outline-offset:8px; }
     .mr-disc { position:relative; flex-shrink:0; width:42px; height:42px; border-radius:50%; background:repeating-radial-gradient(circle,#111 0 2px,#444 2px 3px); border:1px solid #777; }
     .mr-disc::before { content:''; position:absolute; inset:11px; border-radius:50%; background:#f5f0e8; }
-    .mr-disc::after { content:'\\266A'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#111; font-size:13px; }
+    .mr-disc::after { content:'\266A'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#111; font-size:13px; }
     #music-row[aria-pressed="true"] .mr-disc { animation:spin-disc 3s linear infinite; }
     @keyframes spin-disc { to { transform:rotate(360deg); } }
     .mr-text { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
@@ -527,6 +481,67 @@
     #music-btn.busy .note { animation:eq-wait .8s ease-in-out infinite alternate; }
     @keyframes eq-wait { to { opacity:.25; } }
 
+
+    /* ── Minimal theme: hairlines, no solid blocks or decoration.
+       Delete this block to get the bolder look back. ── */
+    :root { --line: rgba(0,0,0,0.13); --wash: rgba(0,0,0,0.04); }
+    html.dark { --line: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05); }
+    body::before, .name-outline, .luck-stripes, .luck-foot, .mr-disc { display: none; }
+    #loader { background-image: none; }
+    .ld-scan, .ld-emblem { display: none; }
+
+    .topbar, .bottombar, .topbar-left, #theme-btn, #music-btn, .extras, .blog-list,
+    .timer-block, .guest, .luck, .gh, .g-dialog { border-color: var(--line); }
+    .topbar { border-bottom-width: 1px; }
+    .bottombar { border-top-width: 1px; }
+    .topbar-left { border-right-width: 1px; }
+    #theme-btn, #music-btn { border-left-width: 1px; }
+    #theme-btn:hover, #music-btn:hover { background: var(--wash); color: var(--ink); }
+    .extras, .blog-list { border-top-width: 1px; }
+    .timer-block, .guest, .luck, .gh, .g-dialog, .count .timer-block { border-width: 1px; border-radius: 8px; }
+    .bar-bg { height: 2px; }
+
+    .badge { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; }
+    .blog-tag { border-color: var(--line); border-radius: 4px; color: var(--ink-mid); }
+
+    .hero .sub-row { padding: 0; }
+    #music-row, #music-row:hover, #music-row:active, #music-row[aria-pressed="true"] {
+      width: auto; max-width: 100%; gap: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px;
+      background: transparent; color: var(--ink); box-shadow: none; transform: none;
+    }
+    #music-row:hover, #music-row[aria-pressed="true"] { border-color: var(--ink-muted); }
+    .mr-title { font-size: 11px; font-weight: 400; }
+    .mr-sub { display: none; }
+    .mr-eq { height: 12px; }
+    .mr-eq i { width: 2px; }
+
+    .luck, .guest { overflow: hidden; }
+    .luck-head { background: transparent; color: var(--ink); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+    .luck-title { font-size: 11px; font-weight: 700; letter-spacing: 0.3em; }
+    .luck-intro, .luck-side, .luck-result, .luck-card, .guest-intro, .g-item { border-color: var(--line); }
+    .luck-art { background: var(--wash); border-radius: 6px; }
+    .luck-dice { width: min(96px, 100%); color: var(--ink-mid); }
+    #roll-btn, .guest #g-send, .guest #g-ok { background: transparent; color: var(--ink); border: 1px solid var(--ink-muted); border-radius: 6px; font-weight: 400; }
+    #roll-btn { font-size: 13px; letter-spacing: 0.3em; }
+    #roll-btn:hover:not(:disabled), .guest #g-send:hover:not(:disabled), .guest #g-ok:hover { background: var(--wash); border-color: var(--ink); }
+    .guest input, .guest textarea, .guest #g-pick, .g-picker { border-color: var(--line); }
+    .guest input:focus, .guest textarea:focus { border-color: var(--ink-muted); }
+
+    /* GitHub activity: full hero width, quiet header */
+    .hero .gh { max-width: none; }
+    .gh-top { background: transparent; color: var(--ink); padding: 10px 14px 4px; }
+    .gh-top h2 { font-size: 10px; font-weight: 400; color: var(--ink-muted); }
+    .gh-top a { color: var(--ink-muted); }
+    .gh-stats { justify-content: flex-start; border-bottom: 0; padding: 4px 14px; }
+    .gh-main { padding: 8px 14px 10px; }
+    @media (min-width: 900px) {
+      .hero .gh { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title stats link" "main main main"; align-items: center; }
+      .gh-top { display: contents; }
+      .gh-top h2 { grid-area: title; padding: 12px 24px 0 14px; }
+      .gh-top a { grid-area: link; padding: 12px 14px 0 0; }
+      .gh-stats { grid-area: stats; padding: 12px 0 0; }
+      .gh-main { grid-area: main; }
+    }
   </style>
   <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -719,23 +734,28 @@
 
       <section class="gh" aria-labelledby="gh-title">
         <div class="gh-top">
-          <h2 id="gh-title">&#10022; GitHub activity</h2>
+          <h2 id="gh-title">GitHub activity</h2>
           <a href="https://github.com/om-development" target="_blank" rel="noopener">@om-development &#8599;</a>
         </div>
-        <div class="gh-scroll" id="gh-scroll" tabindex="0" aria-label="Contribution graph, scrolls sideways">
-          <div class="gh-grid" id="gh-grid"></div>
-        </div>
-        <div class="gh-foot">
-          <p id="gh-info" aria-live="polite">Loading contributions...</p>
-          <span class="gh-key" aria-hidden="true">Less <i class="gh-day gh-l0"></i><i class="gh-day gh-l1"></i><i class="gh-day gh-l2"></i><i class="gh-day gh-l3"></i><i class="gh-day gh-l4"></i> More</span>
-        </div>
+          <dl class="gh-stats">
+            <div class="gh-stat"><dt>Contributions</dt><dd id="gh-total">–</dd></div>
+            <div class="gh-stat"><dt>Active days</dt><dd id="gh-active">–</dd></div>
+            <div class="gh-stat"><dt>Best streak</dt><dd id="gh-streak">–</dd></div>
+          </dl>
+          <div class="gh-main">
+            <div class="gh-graph" id="gh-graph"><div class="gh-grid" id="gh-grid"></div></div>
+            <div class="gh-foot">
+              <p id="gh-info" aria-live="polite">Loading contributions...</p>
+              <span class="gh-key" aria-hidden="true">Less <i class="gh-day gh-l0"></i><i class="gh-day gh-l1"></i><i class="gh-day gh-l2"></i><i class="gh-day gh-l3"></i><i class="gh-day gh-l4"></i> More</span>
+            </div>
+          </div>
       </section>
     </div>
 
     <div class="extras">
       <section class="guest" aria-labelledby="guest-title">
         <div class="luck-head">
-          <h2 class="luck-title" id="guest-title">&#10022; Guest book</h2>
+          <h2 class="luck-title" id="guest-title">Guest book</h2>
           <span class="luck-stripes" aria-hidden="true"></span>
         </div>
         <div class="guest-body">
@@ -759,14 +779,14 @@
           </form>
           <div class="g-popup" id="g-popup" hidden>
             <div class="g-dialog" role="dialog" aria-labelledby="g-popup-title" aria-describedby="g-popup-text">
-              <h3 id="g-popup-title">&#10022; Message sent!</h3>
+              <h3 id="g-popup-title">Message sent!</h3>
               <p id="g-popup-text">Only approved messages are shown on the site.</p>
               <button type="button" id="g-ok">OK</button>
             </div>
           </div>
           </div>
           <div class="g-head">
-            <h3>&#10022; Recent messages</h3>
+            <h3>Recent messages</h3>
             <button type="button" id="g-all" aria-expanded="false" hidden>View all &#8594;</button>
           </div>
           <ul class="g-list" id="g-list"></ul>
@@ -776,7 +796,7 @@
 
     <section class="luck" id="luck" aria-labelledby="luck-title">
       <div class="luck-head">
-        <h2 class="luck-title" id="luck-title">&#10022; Try your luck</h2>
+        <h2 class="luck-title" id="luck-title">Try your luck</h2>
         <span class="luck-stripes" aria-hidden="true"></span>
       </div>
       <p class="luck-intro">Spin for a random <strong>Genshin</strong> character!</p>
@@ -877,7 +897,7 @@
     </div>
     
 
-    <audio id="backgroundMusic" preload="none" loop src="https://0363e9jmths7s8s8o4kae.onflat.page/vidssave.com%20Puru%20Puru%20Pururin%20OP%20heard%20from%20Satou's%20room%2048KBPS.mp3"></audio>
+    <audio id="backgroundMusic" preload="none" src="https://0363e9jmths7s8s8o4kae.onflat.page/vidssave.com%20Puru%20Puru%20Pururin%20OP%20heard%20from%20Satou's%20room%2048KBPS.mp3"></audio>
 
     <div class="bottombar">
       <div class="bottombar-cell active">DHAKAL19</div>
@@ -1507,7 +1527,7 @@
 
       audio.addEventListener('playing', () => updateUI(true));
       audio.addEventListener('pause', () => { if (!audio.error) updateUI(false); });
-      audio.addEventListener('ended', () => updateUI(false));
+      audio.addEventListener('ended', () => { audio.currentTime = 0; updateUI(false); });
       audio.addEventListener('error', () => {
         updateUI(false);
         title.textContent = 'Audio load error';
@@ -1546,7 +1566,7 @@
       const API = 'https://github-contributions-api.jogruber.de/v4/om-development?y=last';
       const grid = document.getElementById('gh-grid');
       const info = document.getElementById('gh-info');
-      const scroller = document.getElementById('gh-scroll');
+      const graph = document.getElementById('gh-graph');
       // dates are plain days, so read and print them as UTC to avoid shifting
       const fmt = (d, o) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
 
@@ -1560,17 +1580,28 @@
         return el;
       }
 
-      function draw(days) {
-        ['Mon', 'Wed', 'Fri'].forEach((n, i) => cell('gh-label', 1, 3 + i * 2, n));
+      // Show as many of the latest weeks as fit; returns how many months that is
+      function draw(days, width) {
+        grid.textContent = '';
         const offset = new Date(days[0].date).getUTCDay(); // weeks start on Sunday
+        const weeks = Math.ceil((days.length + offset) / 7);
+        const gap = width >= 900 ? 4 : 2;
+        const min = width < 480 ? 8 : 6;
+        const shown = Math.max(1, Math.min(weeks, Math.floor((width - 22) / (min + gap))));
+        const size = Math.min(width >= 1600 ? 22 : 18, Math.floor(((width - 22) / shown - gap) * 10) / 10);
+        grid.style.setProperty('--cell', size + 'px');
+        grid.style.setProperty('--gap', gap + 'px');
+        ['Mon', 'Wed', 'Fri'].forEach((n, i) => cell('gh-label', 1, 3 + i * 2, n));
         const months = [];
-        let total = 0;
+        let first = null;
         days.forEach((day, i) => {
+          const week = Math.floor((i + offset) / 7) - (weeks - shown);
+          if (week < 0) return;
           const date = new Date(day.date);
-          const col = Math.floor((i + offset) / 7) + 2;
+          first = first || date;
+          const col = week + 2;
           const count = Number(day.count) || 0;
           const level = Math.min(4, Math.max(0, Number(day.level) || 0));
-          total += count;
           const el = cell('gh-day gh-l' + level, col, date.getUTCDay() + 2);
           el.title = count + (count === 1 ? ' contribution' : ' contributions') + ' on ' + fmt(date, { month: 'short', day: 'numeric', year: 'numeric' });
           // as on GitHub, a month starts at the first week whose Sunday is in it
@@ -1579,15 +1610,42 @@
           const month = fmt(sunday, { month: 'short' });
           if (!months.length || months[months.length - 1].month !== month) months.push({ month, col });
         });
-        // skip a label when the next month starts too close to fit both
+        // skip labels with no room before the next month or the right edge
         months.forEach((m, i) => {
-          if (!months[i + 1] || months[i + 1].col - m.col > 2) cell('gh-label', m.col, 1, m.month);
+          const end = months[i + 1] ? months[i + 1].col : shown + 2;
+          if (end - m.col > 1) cell('gh-label', m.col, 1, m.month);
         });
-        const summary = total.toLocaleString('en-US') + (total === 1 ? ' contribution' : ' contributions') + ' in the last year';
-        info.textContent = summary;
+        return shown < weeks ? 'Since ' + fmt(first, { month: 'short', year: 'numeric' }) : 'Last 12 months';
+      }
+
+      function stats(days) {
+        let total = 0, active = 0, run = 0, best = 0;
+        days.forEach(d => {
+          const n = Number(d.count) || 0;
+          total += n;
+          run = n > 0 ? run + 1 : 0;
+          if (n > 0) active++;
+          best = Math.max(best, run);
+        });
+        document.getElementById('gh-total').textContent = total.toLocaleString('en-US');
+        document.getElementById('gh-active').textContent = active;
+        document.getElementById('gh-streak').textContent = best + 'd';
+      }
+
+      function show(days) {
+        stats(days);
+        let lastWidth = 0;
+        const paint = () => {
+          const width = Math.floor(graph.clientWidth);
+          if (!width || width === lastWidth) return;
+          lastWidth = width;
+          info.textContent = draw(days, width);
+        };
+        paint();
+        if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(paint)).observe(graph);
+        else window.addEventListener('resize', paint);
         // touch screens have no hover, so a tap shows the day
         grid.addEventListener('click', e => { if (e.target.title) info.textContent = e.target.title; });
-        scroller.scrollLeft = 0; // keep the first month label visible; visitors can scroll to newer weeks
       }
 
       const ctrl = new AbortController();
@@ -1597,7 +1655,7 @@
         .then(data => {
           const days = (data.contributions || []).filter(d => d && !isNaN(new Date(d.date))).sort((a, b) => a.date.localeCompare(b.date));
           if (!days.length) throw new Error('no data');
-          draw(days);
+          show(days);
         })
         .catch(() => { info.textContent = "Couldn't load the graph. See the GitHub profile instead."; })
         .finally(() => clearTimeout(timer)));
