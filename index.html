@@ -434,6 +434,24 @@
       #ld-skip { margin-top: 12px; }
     }
     @media (prefers-reduced-motion: reduce) { .ld-scan { display: none; } #ld-wipe { display: none; } }
+
+    /* ── Music button ── */
+    .hero .sub-row { flex-wrap: wrap; gap: 12px 20px; }
+    #music-row { min-height: 36px; padding: 0 14px; border: 2px solid var(--ink); background: transparent; color: var(--ink); font: 10px 'IBM Plex Mono', monospace; letter-spacing: 0.2em; text-transform: uppercase; cursor: none; }
+    #music-row:hover, #music-row[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    #music-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    #music-btn { flex-shrink: 0; min-width: 52px; display: flex; align-items: center; justify-content: center; gap: 3px; background: none; border: 0; border-left: 3px solid var(--ink); color: var(--ink); font: 18px 'IBM Plex Mono', monospace; cursor: none; transition: background 0.15s, color 0.4s, border-color 0.4s; }
+    #music-btn:hover { background: var(--ink); color: var(--bg); }
+    #music-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; }
+    #music-btn .eq { display: none; width: 3px; height: 14px; background: currentColor; transform-origin: bottom; animation: eq 0.8s ease-in-out infinite alternate; }
+    #music-btn .eq:nth-of-type(2) { animation-delay: -0.5s; }
+    #music-btn .eq:nth-of-type(3) { animation-delay: -0.25s; }
+    #music-btn.playing .eq { display: block; }
+    #music-btn.playing .note { display: none; }
+    #music-btn.busy .note { animation: eq-wait 0.8s ease-in-out infinite alternate; }
+    @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+    @keyframes eq-wait { to { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { #music-btn .eq { animation: none; } #music-btn .eq:nth-of-type(2) { height: 9px; } }
   </style>
   <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -572,6 +590,9 @@
           COME BACK SOON &nbsp;&nbsp;&mdash;&nbsp;&nbsp;
         </div>
       </div>
+      <button type="button" id="music-btn" aria-pressed="false" aria-label="Play music" title="Play music">
+        <span class="note" aria-hidden="true">&#9834;</span><span class="eq"></span><span class="eq"></span><span class="eq"></span>
+      </button>
       <button id="theme-btn" aria-label="Toggle dark mode">
         <span id="theme-label">DARK</span>
         <div class="toggle-track"><div class="toggle-thumb"></div></div>
@@ -588,6 +609,7 @@
       <div class="sub-row">
         <span class="badge">Building</span>
         <span class="sub-text">Check back later.</span>
+        <button type="button" id="music-row" aria-pressed="false">&#9834; Play music</button>
       </div>
     </div>
 
@@ -1381,6 +1403,82 @@
       // Show messages right away, then add avatars once the characters arrive
       window.boot.track('guestbook', load());
       loadChars().then(() => { if (messages.length) render(); }).catch(() => {});
+    })();
+
+    /* ── Music on/off ── */
+    (function() {
+      // Tried in order: the Jumpshare direct links, then a music.mp3 next to this page
+      const SOURCES = [
+        'https://jumpshare.com/s/W8rZpNEc6ictqFpmXA2Q-',
+        'https://jumpshare.com/s/W8rZpNEc6ictqFpmXA2Q+',
+        'music.mp3'
+      ];
+      const btn = document.getElementById('music-btn');
+      const row = document.getElementById('music-row');
+      const audio = new Audio();
+      audio.loop = true;
+      audio.preload = 'none'; // nothing downloads until the button is pressed
+      audio.volume = 0.5;
+      let index = 0, wanted = false, attempt = 0, timer = 0;
+
+      function show(state, message) {
+        btn.classList.toggle('playing', state === 'playing');
+        btn.classList.toggle('busy', state === 'busy');
+        btn.setAttribute('aria-pressed', wanted);
+        const text = message || (wanted ? 'Stop music' : 'Play music');
+        btn.setAttribute('aria-label', text);
+        btn.title = text;
+        // the button under the name says in words what is happening
+        row.setAttribute('aria-pressed', wanted);
+        row.textContent = message ? '\u266a ' + message
+          : state === 'busy' ? '\u266a Loading...'
+          : wanted ? '\u25a0 Stop music' : '\u266a Play music';
+      }
+
+      function stop(message) {
+        wanted = false;
+        attempt++; // ignore anything still loading
+        clearTimeout(timer);
+        audio.pause();
+        show('off', message);
+      }
+
+      function start() {
+        const id = ++attempt;
+        const next = () => {
+          if (id !== attempt) return;
+          clearTimeout(timer);
+          if (++index < SOURCES.length) return start();
+          index = 0;
+          audio.removeAttribute('src');
+          stop("Music isn't available right now");
+        };
+        if (audio.getAttribute('src') !== SOURCES[index]) audio.src = SOURCES[index];
+        show('busy');
+        clearTimeout(timer);
+        timer = setTimeout(next, 10000);
+        audio.play().then(() => {
+          if (id !== attempt) return;
+          clearTimeout(timer);
+          show('playing');
+        }).catch(err => {
+          if (id !== attempt) return;
+          // the browser wants another tap; the file itself is fine
+          if (err.name === 'NotAllowedError') return stop('Tap again to play music');
+          next();
+        });
+      }
+
+      function toggle() {
+        if (wanted) return stop();
+        wanted = true;
+        start();
+      }
+      btn.addEventListener('click', toggle);
+      row.addEventListener('click', toggle);
+      // keep the icon right when the phone or a headset pauses the sound
+      audio.addEventListener('pause', () => { if (wanted && btn.classList.contains('playing') && audio.paused) stop(); });
+      audio.addEventListener('error', () => { if (wanted && btn.classList.contains('playing')) stop("Music stopped. Tap to retry"); });
     })();
 
     /* ── GitHub contribution graph ── */
