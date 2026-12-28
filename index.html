@@ -1488,76 +1488,56 @@
 
     /* ── Music on/off ── */
     (function() {
-      // Tried in order: the Jumpshare direct links, then a music.mp3 next to this page
-      const SOURCES = [
-        'https://0363e9jmths7s8s8o4kae.onflat.page/vidssave.com%20Puru%20Puru%20Pururin%20OP%20heard%20from%20Satou\'s%20room%2048KBPS.mp3'
-      ];
-      const btn = document.getElementById('music-btn');
-      const row = document.getElementById('music-row');
-      const audio = new Audio();
-      audio.loop = true;
-      audio.preload = 'none'; // nothing downloads until the button is pressed
-      audio.volume = 0.5;
-      let index = 0, wanted = false, attempt = 0, timer = 0;
+      const audio = document.getElementById('backgroundMusic');
+      const btn   = document.getElementById('music-btn');
+      const row   = document.getElementById('music-row');
+      const title = document.getElementById('mr-title');
 
-      function show(state, message) {
-        btn.classList.toggle('playing', state === 'playing');
-        btn.classList.toggle('busy', state === 'busy');
-        btn.setAttribute('aria-pressed', wanted);
-        const text = message || (wanted ? 'Stop music' : 'Play music');
+      function updateUI(playing) {
+        const text = playing ? 'Stop music' : 'Play music';
+        btn.classList.toggle('playing', playing);
+        btn.classList.remove('busy');
+        btn.setAttribute('aria-pressed', String(playing));
         btn.setAttribute('aria-label', text);
         btn.title = text;
-        // the button under the name says in words what is happening
-        row.setAttribute('aria-pressed', wanted);
-        row.textContent = message ? '\u266a ' + message
-          : state === 'busy' ? '\u266a Loading...'
-          : wanted ? '\u25a0 Stop music' : '\u266a Play music';
+        row.setAttribute('aria-pressed', String(playing));
+        row.setAttribute('aria-label', text);
+        title.textContent = text;
       }
 
-      function stop(message) {
-        wanted = false;
-        attempt++; // ignore anything still loading
-        clearTimeout(timer);
-        audio.pause();
-        show('off', message);
+      audio.addEventListener('playing', () => updateUI(true));
+      audio.addEventListener('pause', () => { if (!audio.error) updateUI(false); });
+      audio.addEventListener('ended', () => updateUI(false));
+      audio.addEventListener('error', () => {
+        updateUI(false);
+        title.textContent = 'Audio load error';
+        console.error('Background audio error:', audio.error);
+      });
+
+      async function toggleMusic() {
+        if (!audio.paused) {
+          audio.pause();
+          audio.currentTime = 0;
+          updateUI(false);
+          return;
+        }
+
+        btn.classList.add('busy');
+        title.textContent = 'Loading music...';
+        if (audio.error) audio.load();
+        try {
+          await audio.play();
+          updateUI(true);
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          updateUI(false);
+          title.textContent = 'Could not play audio';
+          console.error('Could not play background music:', error);
+        }
       }
 
-      function start() {
-        const id = ++attempt;
-        const next = () => {
-          if (id !== attempt) return;
-          clearTimeout(timer);
-          if (++index < SOURCES.length) return start();
-          index = 0;
-          audio.removeAttribute('src');
-          stop("Music isn't available right now");
-        };
-        if (audio.getAttribute('src') !== SOURCES[index]) audio.src = SOURCES[index];
-        show('busy');
-        clearTimeout(timer);
-        timer = setTimeout(next, 10000);
-        audio.play().then(() => {
-          if (id !== attempt) return;
-          clearTimeout(timer);
-          show('playing');
-        }).catch(err => {
-          if (id !== attempt) return;
-          // the browser wants another tap; the file itself is fine
-          if (err.name === 'NotAllowedError') return stop('Tap again to play music');
-          next();
-        });
-      }
-
-      function toggle() {
-        if (wanted) return stop();
-        wanted = true;
-        start();
-      }
-      btn.addEventListener('click', toggle);
-      row.addEventListener('click', toggle);
-      // keep the icon right when the phone or a headset pauses the sound
-      audio.addEventListener('pause', () => { if (wanted && btn.classList.contains('playing') && audio.paused) stop(); });
-      audio.addEventListener('error', () => { if (wanted && btn.classList.contains('playing')) stop("Music stopped. Tap to retry"); });
+      btn.addEventListener('click', toggleMusic);
+      row.addEventListener('click', toggleMusic);
     })();
 
     /* ── GitHub contribution graph ── */
