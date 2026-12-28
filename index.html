@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -570,8 +570,8 @@
     /* ── Boot loader: the percentage is the share of real loading work finished ── */
     (function() {
       const root = document.documentElement;
-      // apply the saved theme first, so dark mode doesn't flash light
-      try { if (localStorage.getItem('dhakal19-theme') === 'dark') root.classList.add('dark'); } catch (e) {}
+      // dark is the default; apply a saved light choice first so it doesn't flash dark
+      try { if (localStorage.getItem('dhakal19-theme') === 'light') root.classList.remove('dark'); } catch (e) {}
       root.classList.add('loading');
 
       // weight = rough share of the wait; label = shown while it is still loading
@@ -914,7 +914,7 @@
     const themeBtn   = document.getElementById('theme-btn');
     const themeLabel = document.getElementById('theme-label');
     const saved = localStorage.getItem('dhakal19-theme');
-    if (saved === 'dark') { root.classList.add('dark'); themeLabel.textContent = 'LIGHT'; }
+    if (saved !== 'light') { root.classList.add('dark'); themeLabel.textContent = 'LIGHT'; }
     themeBtn.addEventListener('click', () => {
       const isDark = root.classList.toggle('dark');
       themeLabel.textContent = isDark ? 'LIGHT' : 'DARK';
