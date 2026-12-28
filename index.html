@@ -4,6 +4,8 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>DHAKAL19</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -208,9 +210,9 @@
       .blog-section { padding: 32px 20px 40px; }
       .blog-row-top { flex-wrap: wrap; gap: 6px; }
       .blog-date { width: 100%; padding-left: 38px; }
-      .bottombar { height: auto; min-height: 44px; flex-wrap: wrap; }
-      .bottombar-cell { height: 44px; font-size: 8px; padding: 0 12px; }
-      .bottombar-cell.morse-cell { width: 100%; border-left: none; border-top: 1px solid var(--border-soft); margin-left: 0; }
+      .bottombar-cell { flex: 1 1 auto; justify-content: center; font-size: 8px; letter-spacing: 0.15em; padding: 0 6px; white-space: nowrap; }
+      .bottombar-cell:nth-child(3) { border-right: none; }
+      .bottombar-cell.morse-cell { display: none; }
     }
     .blog-excerpt a{
       text-decoration: none;
@@ -225,11 +227,44 @@
       position: relative;
     }
 
-    /* ── Hero layout: countdown + luck box ── */
-    .hero { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
-    .hero .center { container-type: inline-size; min-width: 0; padding-bottom: 32px; }
-    .hero .name, .hero .name-outline { font-size: min(220px, 22cqi); }
-    .hero .timer-block, .hero .prog-wrap { width: min(520px, 100%); }
+    /* ── Main section: fills the first screen ── */
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "count" "gh";
+      align-content: center; gap: 20px; padding: 32px clamp(20px, 4vw, 64px);
+      min-height: calc(100vh - 96px); min-height: calc(100svh - 96px);
+    }
+    .hero .center { grid-area: head; container-type: inline-size; min-width: 0; padding: 0; justify-content: flex-end; }
+    .hero .name, .hero .name-outline { font-size: min(220px, 26cqi); }
+    .hero .sub-row { margin-bottom: 0; }
+    .count { grid-area: count; container-type: inline-size; min-width: 0; align-self: center; animation: fade-up 0.6s ease 0.4s both; }
+    .hero .gh { grid-area: gh; align-self: start; max-width: 660px; animation: fade-up 0.6s ease 0.6s both; }
+    .count .timer-block { width: 100%; margin: 0; padding: clamp(14px, 5cqi, 36px); }
+    .count .timer-label { font-size: clamp(9px, 2.2cqi, 16px); }
+    .count .timer-digits { justify-content: space-between; }
+    .count .t-num, .count .t-sep { font-size: clamp(32px, 13cqi, 112px); }
+    .count .t-sep { padding: 0; margin-bottom: clamp(14px, 4cqi, 28px); }
+    .count .t-sub { font-size: clamp(8px, 1.8cqi, 13px); letter-spacing: 0.2em; }
+    .count .total-sec { font-size: clamp(9px, 2cqi, 14px); letter-spacing: 0.1em; }
+    .count .prog-wrap { width: 100%; margin-top: 16px; }
+    /* phones: a smaller, tighter countdown */
+    @container (max-width: 520px) {
+      .count .timer-block { padding: 12px 14px; border-width: 2px; }
+      .count .timer-label { margin-bottom: 8px; }
+      .count .t-unit { flex: 1; }
+      .count .t-num, .count .t-sep { font-size: clamp(26px, 9cqi, 40px); }
+      .count .t-sep { margin-bottom: 15px; }
+      .count .t-sub { margin-top: 4px; }
+      .count .total-sec { margin-top: 8px; padding-top: 8px; }
+      .count #morse-timer { margin-top: 8px; padding-top: 6px; min-height: 14px; }
+      .count .prog-wrap { margin-top: 8px; }
+      .count .prog-meta { margin-bottom: 6px; }
+    }
+
+    /* ── Below the main section: guest book and luck box ── */
+    .extras {
+      display: grid; grid-template-columns: minmax(0, 660px); justify-content: center; align-items: start; gap: 24px;
+      padding: 40px clamp(20px, 4vw, 64px) 0; border-top: 3px solid var(--ink); scroll-margin-top: 52px;
+    }
 
     .luck {
       border: 2px solid var(--ink); background: var(--bg);
@@ -279,20 +314,20 @@
       .luck-meta, .luck-stars { font-size: 9px; letter-spacing: 0.05em; }
       .luck-foot { height: 14px; }
     }
-    @media (min-width: 1100px) {
-      .hero { grid-template-columns: minmax(0, 1.45fr) minmax(470px, 1fr); }
-      .hero { align-items: start; }
-      .hero .center { padding-right: 32px; }
-      .hero .side { padding: 40px clamp(24px, 4vw, 80px) 40px 0; max-width: calc(660px + clamp(24px, 4vw, 80px)); }
+    @media (min-width: 900px) {
+      .extras { grid-template-columns: repeat(2, minmax(0, 660px)); }
+    }
+    @media (min-width: 1000px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "head count" "gh count"; column-gap: clamp(32px, 6vw, 110px); }
     }
     @media (prefers-reduced-motion: reduce) { .luck.rolling .luck-dice .cube { animation: none; } }
 
     /* ── Guest book ── */
-    .side { display: flex; flex-direction: column; gap: 24px; min-width: 0; width: 100%; max-width: calc(660px + 2 * clamp(24px, 6vw, 80px)); padding: 0 clamp(24px, 6vw, 80px) 40px; }
     .guest { width: 100%; border: 2px solid var(--ink); background: var(--bg); container-type: inline-size; transition: border-color 0.4s; }
     .guest-body { padding: 16px; }
     .guest-intro { font-size: 11px; line-height: 1.6; color: var(--ink-mid); padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border-soft); }
     .guest [hidden] { display: none !important; }
+    .g-hint { font-size: 10px; line-height: 1.6; color: var(--ink-mid); margin-bottom: 8px; }
     .g-field { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
     .guest input, .guest textarea { width: 100%; min-width: 0; font: 16px 'IBM Plex Mono', monospace; color: var(--ink); background: transparent; border: 1px solid var(--ink-muted); border-radius: 4px; padding: 10px 12px; cursor: none; }
     .guest textarea { resize: vertical; min-height: 88px; max-height: 240px; display: block; }
@@ -334,9 +369,181 @@
       .g-item .g-avatar { width: 34px; height: 34px; }
       .g-head h3 { letter-spacing: 0.15em; }
     }
+
+    /* ── GitHub contribution graph ── */
+    .gh { width: 100%; min-width: 0; container-type: inline-size; border: 2px solid var(--ink); background: var(--bg); padding: 14px; transition: border-color 0.4s, background 0.4s; }
+    .gh-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+    .gh-top h2 { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
+    .gh-top a { font-size: 10px; color: var(--ink-mid); cursor: none; }
+    .gh-scroll { overflow-x: auto; padding-bottom: 6px; }
+    .gh-grid { --cell: 10px; --gap: 3px; display: grid; grid-template-rows: 14px repeat(7, var(--cell)); grid-auto-columns: var(--cell); grid-template-columns: 22px; grid-auto-flow: column; gap: var(--gap); width: max-content; }
+    .gh-label { font-size: 9px; line-height: var(--cell, 10px); color: var(--ink-muted); white-space: nowrap; }
+    .gh-day { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); }
+    .gh-grid .gh-day { width: var(--cell); height: var(--cell); }
+    /* wide enough: shrink the blocks so the whole year fits without scrolling */
+    @media (min-width: 600px) {
+      @container (min-width: 340px) {
+        .gh-grid { --gap: 1.5px; --cell: min(10px, calc((100cqi - 22px) / 54 - 1.5px)); }
+      }
+    }
+    .gh-l0 { opacity: 0.08; }
+    .gh-l1 { opacity: 0.3; }
+    .gh-l2 { opacity: 0.5; }
+    .gh-l3 { opacity: 0.75; }
+    .gh-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-top: 8px; font-size: 10px; color: var(--ink-mid); }
+    .gh-key { display: flex; align-items: center; gap: 3px; }
+
+    /* ── Boot loader ── */
+    html.loading { overflow: hidden; }
+    html.loading .page, html.loading .page * { animation-play-state: paused !important; }
+    #loader {
+      position: fixed; inset: 0; z-index: 8500; display: flex; overflow: auto; padding: 64px 24px;
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .ld-scan { position: fixed; top: -2%; left: 0; width: 100%; height: 1px; background: var(--ink); opacity: 0.12; animation: ld-scan 4s linear infinite; pointer-events: none; }
+    @keyframes ld-scan { to { top: 102%; } }
+    .ld-bar { position: absolute; left: clamp(18px, 3vw, 34px); right: clamp(18px, 3vw, 34px); display: flex; justify-content: space-between; gap: 12px; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+    .ld-top { top: 24px; }
+    .ld-foot { bottom: 22px; }
+    .ld-bar strong { color: var(--ink); }
+    .ld-center { position: relative; margin: auto; width: min(470px, 100%); text-align: center; }
+    .ld-emblem { width: 52px; height: 52px; margin: 0 auto 28px; border: 1px solid var(--ink-muted); transform: rotate(45deg); display: grid; place-items: center; }
+    .ld-emblem span { transform: rotate(-45deg); font: 21px 'Anton', sans-serif; width: 38px; height: 38px; display: grid; place-items: center; }
+    .ld-eyebrow, .ld-sub { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-muted); }
+    .ld-mark { font: 400 clamp(52px, 17vw, 105px)/1 'Anton', sans-serif; letter-spacing: 0.03em; margin: 12px 0; }
+    .ld-mark span { color: var(--ink-muted); }
+    .ld-progress { margin-top: clamp(32px, 7vh, 60px); text-align: left; }
+    .ld-info { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+    #ld-status { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mid); }
+    #ld-pct { font: 34px/1 'Anton', sans-serif; font-variant-numeric: tabular-nums; }
+    .ld-track { height: 3px; background: var(--bar-bg); }
+    #ld-fill { height: 100%; width: 0; background: var(--ink); }
+    .ld-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+    #ld-skip { display: block; margin: 24px auto 0; min-height: 40px; padding: 0 18px; border: 1px solid var(--ink-muted); background: transparent; color: var(--ink); font: 9px 'IBM Plex Mono', monospace; letter-spacing: 0.2em; text-transform: uppercase; cursor: none; visibility: hidden; }
+    #ld-skip.show { visibility: visible; }
+    #ld-skip:hover, #ld-skip:focus-visible { background: var(--ink); color: var(--bg); }
+    #ld-wipe { position: fixed; inset: 0; z-index: 8600; background: var(--ink); transform: translateY(100%); pointer-events: none; }
+    #ld-wipe.enter { transform: translateY(0); transition: transform 0.4s cubic-bezier(0.8, 0, 0.2, 1); }
+    #ld-wipe.exit { transform: translateY(-100%); transition: transform 0.55s cubic-bezier(0.7, 0, 0.3, 1); }
+    @media (max-height: 620px) {
+      #loader { padding: 20px 24px; }
+      .ld-bar, .ld-emblem { display: none; }
+      .ld-progress { margin-top: 24px; }
+      #ld-skip { margin-top: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ld-scan { display: none; } #ld-wipe { display: none; } }
   </style>
+  <noscript><style>#loader { display: none; }</style></noscript>
 </head>
 <body>
+
+  <div id="loader">
+    <div class="ld-scan" aria-hidden="true"></div>
+    <div class="ld-bar ld-top"><div><strong>D19</strong> / Portfolio — Vol. 01</div><div>Under construction</div></div>
+    <div class="ld-center">
+      <div class="ld-emblem" aria-hidden="true"><span>D</span></div>
+      <div class="ld-eyebrow">Personal portfolio / Vol. 01</div>
+      <div class="ld-mark">DHAKAL<span>19</span></div>
+      <div class="ld-sub">Something is being built</div>
+      <div class="ld-progress">
+        <div class="ld-info"><span id="ld-status" role="status">Preparing experience...</span><span id="ld-pct">00%</span></div>
+        <div class="ld-track" role="progressbar" aria-label="Loading portfolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ld-track"><div id="ld-fill"></div></div>
+        <div class="ld-meta"><span id="ld-detail">Initializing environment</span><span id="ld-count"></span></div>
+      </div>
+      <button type="button" id="ld-skip">Skip loading</button>
+    </div>
+    <div class="ld-bar ld-foot"><span>DHAKAL19 © 2026</span><span>Personal digital space</span></div>
+  </div>
+  <div id="ld-wipe" aria-hidden="true"></div>
+
+  <script>
+    /* ── Boot loader: the percentage is the share of real loading work finished ── */
+    (function() {
+      const root = document.documentElement;
+      // apply the saved theme first, so dark mode doesn't flash light
+      try { if (localStorage.getItem('dhakal19-theme') === 'dark') root.classList.add('dark'); } catch (e) {}
+      root.classList.add('loading');
+
+      // weight = rough share of the wait; label = shown while it is still loading
+      const tasks = {
+        page:      { weight: 15, label: 'Mounting interface' },
+        fonts:     { weight: 15, label: 'Loading typefaces' },
+        clock:     { weight: 15, label: 'Syncing countdown' },
+        roster:    { weight: 20, label: 'Fetching characters' },
+        portrait:  { weight: 15, label: 'Loading artwork' },
+        github:    { weight: 10, label: 'Reading GitHub activity' },
+        guestbook: { weight: 10, label: 'Opening guest book' }
+      };
+      const MAX_WAIT = 8000; // never hold visitors longer than this
+      const $ = id => document.getElementById(id);
+      const loader = $('loader'), wipe = $('ld-wipe'), skip = $('ld-skip');
+      const names = Object.keys(tasks);
+      let shown = 0, finished = false, forced = false;
+
+      function settle(name) { if (tasks[name]) tasks[name].done = true; }
+      // a failed request also counts as finished: each section shows its own message
+      window.boot = { track(name, promise) { Promise.resolve(promise).then(() => settle(name), () => settle(name)); } };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        settle('page');
+        const page = document.querySelector('.page');
+        if (!finished) page.inert = true;
+        window.boot.track('fonts', document.fonts && Promise.all([
+          document.fonts.load("1em 'Anton'"),
+          document.fonts.load("1em 'IBM Plex Mono'")
+        ]));
+      });
+
+      function status(p) {
+        if (p >= 100) return forced ? 'Entering DHAKAL19.' : 'Welcome to DHAKAL19.';
+        return p < 30 ? 'Preparing experience...' : p < 60 ? 'Checking resources...' : p < 85 ? 'Building interface...' : 'Almost ready...';
+      }
+
+      function step() {
+        const done = names.filter(n => tasks[n].done);
+        const target = forced ? 100 : done.reduce((sum, n) => sum + tasks[n].weight, 0);
+        // count up smoothly, but never ahead of what has really loaded
+        shown = Math.min(target, shown + Math.max(1, Math.ceil((target - shown) / 8)));
+        $('ld-pct').textContent = String(shown).padStart(2, '0') + '%';
+        $('ld-fill').style.width = shown + '%';
+        $('ld-track').setAttribute('aria-valuenow', shown);
+        if ($('ld-status').textContent !== status(shown)) $('ld-status').textContent = status(shown);
+        const waiting = names.find(n => !tasks[n].done);
+        $('ld-detail').textContent = waiting && !forced ? tasks[waiting].label : forced ? 'Rest loads in the background' : 'All systems ready';
+        $('ld-count').textContent = done.length + ' / ' + names.length;
+        if (shown >= 100) finish(); else setTimeout(step, 30);
+      }
+
+      function finish() {
+        finished = true;
+        clearTimeout(skipTimer);
+        clearTimeout(maxTimer);
+        const open = () => {
+          loader.remove();
+          root.classList.remove('loading');
+          const page = document.querySelector('.page');
+          if (page) page.inert = false;
+        };
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => {
+          if (calm) { open(); wipe.remove(); return; }
+          wipe.className = 'enter';
+          setTimeout(() => {
+            open();
+            wipe.className = 'exit';
+            setTimeout(() => wipe.remove(), 600);
+          }, 420);
+        }, 250);
+      }
+
+      const skipTimer = setTimeout(() => skip.classList.add('show'), 2500);
+      const maxTimer = setTimeout(() => { forced = true; }, MAX_WAIT);
+      skip.addEventListener('click', () => { forced = true; skip.disabled = true; });
+      step();
+    })();
+  </script>
 
   <div id="cursor">
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -382,7 +589,9 @@
         <span class="badge">Building</span>
         <span class="sub-text">Check back later.</span>
       </div>
+    </div>
 
+    <div class="count">
       <div class="timer-block">
         <div class="timer-label">Launching in</div>
         <div class="timer-digits">
@@ -399,15 +608,30 @@
           <span class="morse-signal" id="morse-sig" style="width:5px;"></span>
           <span class="morse-letter-label" id="morse-lbl">&nbsp;</span>
         </div>
-      </div>
 
       <div class="prog-wrap">
         <div class="prog-meta"><span>Progress</span><span id="t-pct">0%</span></div>
         <div class="bar-bg"><div class="bar-fill" id="t-bar"></div></div>
       </div>
+      </div>
     </div>
 
-    <div class="side">
+      <section class="gh" aria-labelledby="gh-title">
+        <div class="gh-top">
+          <h2 id="gh-title">&#10022; GitHub activity</h2>
+          <a href="https://github.com/om-development" target="_blank" rel="noopener">@om-development &#8599;</a>
+        </div>
+        <div class="gh-scroll" id="gh-scroll" tabindex="0" aria-label="Contribution graph, scrolls sideways">
+          <div class="gh-grid" id="gh-grid"></div>
+        </div>
+        <div class="gh-foot">
+          <p id="gh-info" aria-live="polite">Loading contributions...</p>
+          <span class="gh-key" aria-hidden="true">Less <i class="gh-day gh-l0"></i><i class="gh-day gh-l1"></i><i class="gh-day gh-l2"></i><i class="gh-day gh-l3"></i><i class="gh-day gh-l4"></i> More</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="extras">
       <section class="guest" aria-labelledby="guest-title">
         <div class="luck-head">
           <h2 class="luck-title" id="guest-title">&#10022; Guest book</h2>
@@ -417,6 +641,7 @@
           <p class="guest-intro">Share your thoughts, say hi, or just leave a silly message! &#9825;</p>
           <div class="g-compose">
           <form id="g-form">
+            <p class="g-hint" id="g-hint">&#8595; Tap the circle to choose your avatar</p>
             <div class="g-field">
               <button type="button" class="g-avatar" id="g-pick" aria-expanded="false" aria-controls="g-picker" aria-label="Choose your avatar" title="Choose your avatar">&#10022;</button>
               <input id="g-name" maxlength="30" placeholder="Your name (optional)..." aria-label="Your name (optional)" autocomplete="nickname">
@@ -486,7 +711,6 @@
       </div>
       <div class="luck-foot" aria-hidden="true"></div>
     </section>
-    </div>
     </div>
 
     <!-- ── Blog Section ── -->
@@ -633,7 +857,7 @@
     }
     tick();
     setInterval(tick, 1000);
-    syncTime();
+    window.boot.track('clock', syncTime());
     setInterval(syncTime, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTime(); });
 
@@ -673,7 +897,7 @@
     let clickCount = 0;
     document.addEventListener('click', e => {
       if (e.target === themeBtn || themeBtn.contains(e.target)) return;
-      if (e.target.closest('.blog-row, .guest')) return;
+      if (e.target.closest('.blog-row, .guest, .gh')) return;
       spawnSplat(e.clientX, e.clientY);
       spawnRipple(e.clientX, e.clientY);
       spawnLabel(e.clientX, e.clientY);
@@ -926,11 +1150,13 @@
       window.getGenshinList = getList; // the guest book shares this list
 
       // Show some art before the first roll; a failure here stays silent
-      getList().then(async list => {
+      const roster = getList();
+      window.boot.track('roster', roster);
+      window.boot.track('portrait', roster.then(async list => {
         const c = pick(list);
         const url = await loadArt(c);
         if (!lastName && !btn.disabled) { showArt(url, c); lastName = c.name; }
-      }).catch(() => {});
+      }));
     })();
 
     /* ── Guest book ── */
@@ -1121,6 +1347,7 @@
           b.addEventListener('click', () => {
             avatar = c.key;
             fillAvatar(pickBtn, avatar);
+            $('g-hint').textContent = 'Avatar: ' + c.name + ' (tap it to change)';
             setPicker(false);
             pickBtn.focus();
           });
@@ -1152,8 +1379,71 @@
         status.textContent = 'Preview mode: no API connected yet.';
       }
       // Show messages right away, then add avatars once the characters arrive
-      load();
+      window.boot.track('guestbook', load());
       loadChars().then(() => { if (messages.length) render(); }).catch(() => {});
+    })();
+
+    /* ── GitHub contribution graph ── */
+    // Data: https://github.com/grubersjoe/github-contributions-api
+    (function() {
+      const API = 'https://github-contributions-api.jogruber.de/v4/om-development?y=last';
+      const grid = document.getElementById('gh-grid');
+      const info = document.getElementById('gh-info');
+      const scroller = document.getElementById('gh-scroll');
+      // dates are plain days, so read and print them as UTC to avoid shifting
+      const fmt = (d, o) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+
+      function cell(cls, col, row, text) {
+        const el = document.createElement('span');
+        el.className = cls;
+        el.style.gridColumn = col;
+        el.style.gridRow = row;
+        if (text) el.textContent = text;
+        grid.appendChild(el);
+        return el;
+      }
+
+      function draw(days) {
+        ['Mon', 'Wed', 'Fri'].forEach((n, i) => cell('gh-label', 1, 3 + i * 2, n));
+        const offset = new Date(days[0].date).getUTCDay(); // weeks start on Sunday
+        const months = [];
+        let total = 0;
+        days.forEach((day, i) => {
+          const date = new Date(day.date);
+          const col = Math.floor((i + offset) / 7) + 2;
+          const count = Number(day.count) || 0;
+          const level = Math.min(4, Math.max(0, Number(day.level) || 0));
+          total += count;
+          const el = cell('gh-day gh-l' + level, col, date.getUTCDay() + 2);
+          el.title = count + (count === 1 ? ' contribution' : ' contributions') + ' on ' + fmt(date, { month: 'short', day: 'numeric', year: 'numeric' });
+          // as on GitHub, a month starts at the first week whose Sunday is in it
+          const sunday = new Date(date);
+          sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay());
+          const month = fmt(sunday, { month: 'short' });
+          if (!months.length || months[months.length - 1].month !== month) months.push({ month, col });
+        });
+        // skip a label when the next month starts too close to fit both
+        months.forEach((m, i) => {
+          if (!months[i + 1] || months[i + 1].col - m.col > 2) cell('gh-label', m.col, 1, m.month);
+        });
+        const summary = total.toLocaleString('en-US') + (total === 1 ? ' contribution' : ' contributions') + ' in the last year';
+        info.textContent = summary;
+        // touch screens have no hover, so a tap shows the day
+        grid.addEventListener('click', e => { if (e.target.title) info.textContent = e.target.title; });
+        scroller.scrollLeft = scroller.scrollWidth; // newest weeks first on small screens
+      }
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      window.boot.track('github', fetch(API, { signal: ctrl.signal })
+        .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+        .then(data => {
+          const days = (data.contributions || []).filter(d => d && !isNaN(new Date(d.date))).sort((a, b) => a.date.localeCompare(b.date));
+          if (!days.length) throw new Error('no data');
+          draw(days);
+        })
+        .catch(() => { info.textContent = "Couldn't load the graph. See the GitHub profile instead."; })
+        .finally(() => clearTimeout(timer)));
     })();
   </script>
 </body>
